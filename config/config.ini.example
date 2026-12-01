@@ -26,5 +26,9 @@ show_fps=true
 show_fps_lows=true
 # Memory the game has mapped, against its budget (true, false).
 show_memory=true
+# Controller shortcut that shows or hides the HUD and saves enabled (none, l3_r3, mute_double).
+# l3_r3: hold L3 and R3 together for one second. mute_double: press Mute twice quickly
+# (the microphone ends up as it was).
+toggle_combo=none
 # Row order, comma-separated (fps, cpu, gpu, memory).
 order=fps,cpu,gpu,memory

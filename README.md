@@ -61,6 +61,8 @@ Everything is read on the console itself, not by an external tool. How far to
 trust each value, and what it actually measures, is in the
 [accuracy table](#accuracy).
 
+- **Controller toggle** — optionally show or hide the HUD by holding L3 + R3
+  or pressing Mute twice (`toggle_combo`); the choice is saved
 - **Rest Mode aware** — re-injects after standby and after a ShellUI restart
 - **Clean reloads** — sending the payload again stops the old daemon and
   reuses the module already in memory
@@ -77,6 +79,7 @@ trust each value, and what it actually measures, is in the
 ```text
 OrangeHUD.elf (daemon, sent to elfldr :9021)
  ├── injects shellui.elf into SceShellUI   → hooks PUI.Application.Update → draws the HUD
+ │                                           (and reads the pad there for the toggle combo)
  ├── polls /dev/dce at 240 Hz              → display flip times → FPS, lows, frametime graph
  ├── samples CPU / SoC / memory            → ready-made HUD text
  └── publishes everything in a seqlock record under /system_tmp/orangehud/
@@ -146,6 +149,7 @@ show_cpu=true
 cpu_usage_mode=per_core
 show_soc=true
 show_memory=true
+toggle_combo=none
 order=fps,cpu,gpu,memory
 ```
 
