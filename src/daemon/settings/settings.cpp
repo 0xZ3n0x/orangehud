@@ -167,6 +167,7 @@ template <size_t N> const char* enum_name(int value, const EnumName (&names)[N])
 }
 
 constexpr EnumName kCpuModeNames[] = {{0, "average"}, {1, "per_core"}};
+constexpr EnumName kToggleComboNames[] = {{kToggleComboNone, "none"}, {kToggleComboL3R3, "l3_r3"}, {kToggleComboMuteDouble, "mute_double"}};
 // Names come from overlay_metric_name().
 constexpr EnumName kMetricTokens[] = {{kOverlayMetricFps, overlay_metric_name(kOverlayMetricFps)},
                                       {kOverlayMetricCpu, overlay_metric_name(kOverlayMetricCpu)},
@@ -264,6 +265,11 @@ const Key kKeys[] = {
     BOOL_KEY("overlay", "show_fps", overlay_fps, "In-game frame rate (true, false)."),
     BOOL_KEY("overlay", "show_fps_lows", overlay_fps_lows, "1% and 0.1% low FPS next to the frame rate (true, false)."),
     BOOL_KEY("overlay", "show_memory", overlay_ram, "Memory the game has mapped, against its budget (true, false)."),
+    {"overlay", "toggle_combo",
+     "Controller shortcut that shows or hides the HUD and saves enabled (none, l3_r3, mute_double).\nl3_r3: hold L3 and R3 together for one second. mute_double: press Mute twice quickly\n(the "
+     "microphone ends up as it was).",
+     [](const char* t, Settings& s) { s.overlay_toggle_combo = parse_enum(t, kToggleComboNames, s.overlay_toggle_combo); },
+     [](const Settings& s) { return std::string(enum_name(s.overlay_toggle_combo, kToggleComboNames)); }},
     {"overlay", "order", "Row order, comma-separated (fps, cpu, gpu, memory).", [](const char* t, Settings& s) { parse_overlay_order(t, &s.overlay_order); },
      [](const Settings& s) { return serialize_overlay_order(s.overlay_order); }},
 };

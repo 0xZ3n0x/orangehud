@@ -35,7 +35,7 @@
  * SceShellUI restarts (so a change to the module itself needs a restart to
  * show up).
  */
-#define ORANGE_HUD_ABI 1u
+#define ORANGE_HUD_ABI 2u
 
 #define ORANGE_HUD_MAGIC 0x4F485544u /* 'OHUD' */
 #define ORANGE_HUD_FRAME_BYTES 640
@@ -54,10 +54,10 @@ struct OrangeHudFrame
     /* Overlay configuration (what the ShellUI used to read from config.ini). */
     uint8_t enabled;
     uint8_t background;
-    uint8_t pos;       /* unused, always 0; kept for the frame layout */
-    uint8_t align;     /* unused, always 0; kept for the frame layout */
-    uint8_t font_size; /* unused, always 0; kept for the frame layout */
-    uint8_t per_core;  /* per-core CPU usage text */
+    uint8_t toggle_combo; /* controller shortcut, kToggleCombo*; the module reads the pad only when set */
+    uint8_t align;        /* unused, always 0; kept for the frame layout */
+    uint8_t font_size;    /* unused, always 0; kept for the frame layout */
+    uint8_t per_core;     /* per-core CPU usage text */
     uint8_t show[orange::kOverlayMetricCount];
     uint8_t order[orange::kOverlayMetricCount];
 

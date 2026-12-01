@@ -230,7 +230,11 @@ class HudPublisher
 
         for (unsigned tick = 0; !shutting_down(); ++tick)
         {
-            if (tick % kSensorEveryTicks == 0)
+            if (unlink(ORANGE_SYSTEM_TMP_TOGGLE_REQUEST) == 0)
+            {
+                (void)settings_store().toggle_overlay();
+            }
+            else if (tick % kSensorEveryTicks == 0)
             {
                 (void)LoadSettings(false);
             }
@@ -295,6 +299,8 @@ class HudPublisher
         }
         map_ = static_cast<OrangeHudFrame*>(p);
         std::memset(map_, 0, ORANGE_HUD_FRAME_BYTES);
+        /* A request left from before this daemon started is not a fresh press. */
+        unlink(ORANGE_SYSTEM_TMP_TOGGLE_REQUEST);
         return true;
     }
 

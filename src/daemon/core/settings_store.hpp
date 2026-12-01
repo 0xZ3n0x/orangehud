@@ -26,6 +26,9 @@ class SettingsStore
      */
     bool load(bool force = false);
 
+    /** Flip overlay.enabled, write config.ini and apply it at once. */
+    bool toggle_overlay();
+
   private:
     mutable std::mutex mutex_;
     orange::Settings settings_;

@@ -56,6 +56,8 @@ extern "C++"
         bool overlay_fps_lows = true;
         /** Per-core CPU usage mode on the overlay (id_all_cpu_usage). */
         bool all_cpu_usage = true;
+        /** Controller shortcut that flips overlay_enabled; values are kToggleCombo*. */
+        int overlay_toggle_combo = kToggleComboNone;
         /** Display order of the metrics; values are kOverlayMetric*. */
         std::array<int, kOverlayMetricCount> overlay_order = kOverlayOrderDefault;
 

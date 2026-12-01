@@ -23,6 +23,11 @@ inline constexpr int kOverlayFontPtSmall = 14;
 inline constexpr int kOverlayFontPtMedium = 18;
 inline constexpr int kOverlayFontPtLarge = 24;
 
+/* Controller shortcut that flips overlay.enabled (OrangeHudFrame::toggle_combo). */
+inline constexpr int kToggleComboNone = 0;
+inline constexpr int kToggleComboL3R3 = 1;
+inline constexpr int kToggleComboMuteDouble = 2;
+
 inline constexpr std::array<int, kOverlayMetricCount> kOverlayOrderDefault = {kOverlayMetricFps, kOverlayMetricCpu, kOverlayMetricGpu, kOverlayMetricMemory};
 
 inline int overlay_font_pt(int font_size)
