@@ -12,17 +12,23 @@ daemon: ShellUiInjector::inject_once() [daemon/inject/shellui/injector.cpp]
             |- get_proc_by_pid(): the process must exist
             |- set_ucred_to_ptrace() once for the inject window
             |- pt_attach(SceShellUI)
+            |- pt_save_fpu(): FPU/SSE/AVX state of the stopped thread (XSAVE, else FXSAVE)
             |- pt_resolve(pthread_create)
             |- elfldr_load()
             |- elfldr_payload_args()
             |- map and copy the bootstrap stager
             |- map and copy the SCEFunctions block
             |- pt_call2(bootstrap) -> remote pthread_create(elf_main)
+            |- pt_restore_fpu()
             `- pt_detach() and restore the caller authid
 ```
 
 The remote stager terminates with `int3`. `pt_call2` waits for that stop before
-restoring the interrupted ShellUI registers.
+restoring the interrupted ShellUI registers. The remote calls run libc code
+(`pthread_create` in the stager) on the thread the attach stopped, often the UI
+thread in the middle of a frame; `pt_getregs` / `pt_setregs` cover only the
+general registers, so the FPU/SSE/AVX state is saved after the attach and put
+back before the detach.
 
 ## Readiness identity
 
@@ -145,4 +151,12 @@ the inject / attach window with `set_ucred_to_ptrace()` (`PTRACE_AUTHID
 not accepted for `PT_*`**: using it causes attach / `waitpid` failures (errno
 `ECHILD`). Restore the previous authid after the inject window (see
 `inject_elf`).
+
+The module must not change the process-wide authid of SceShellUI. While the
+module initializes, SceShellUI keeps allocating memory on its main thread; with
+a foreign authid those commits fail, PSM reports `Failed to commit` and stops
+the process with `SIGILL`. Launching from Payload Manager crashed this way on
+every try because it renders its WebView at that moment; sending with `nc` did
+not. Module handles are found with `kernel_dynlib_handle`, which reads the
+kernel's dynlib list and needs no debugger authid.
 

@@ -178,6 +178,39 @@ pt_setregs(pid_t pid, const struct reg *r) {
 
 
 int
+pt_save_fpu(pid_t pid, struct pt_fpu *f) {
+  struct ptrace_xstate_info info;
+
+  if(sys_ptrace(PT_GETXSTATE_INFO, pid, (caddr_t)&info, sizeof(info)) == 0 &&
+     info.xsave_len > 0 && info.xsave_len <= sizeof(f->buf) &&
+     sys_ptrace(PT_GETXSTATE, pid, (caddr_t)f->buf, info.xsave_len) == 0) {
+    f->xstate = 1;
+    f->len = info.xsave_len;
+    return 0;
+  }
+
+  _Static_assert(sizeof(struct fpreg) <= sizeof(((struct pt_fpu*)0)->buf),
+                 "struct fpreg must fit pt_fpu");
+  if(sys_ptrace(PT_GETFPREGS, pid, (caddr_t)f->buf, 0) == 0) {
+    f->xstate = 0;
+    f->len = sizeof(struct fpreg);
+    return 0;
+  }
+
+  return -1;
+}
+
+
+int
+pt_restore_fpu(pid_t pid, const struct pt_fpu *f) {
+  if(f->xstate) {
+    return sys_ptrace(PT_SETXSTATE, pid, (caddr_t)f->buf, f->len);
+  }
+  return sys_ptrace(PT_SETFPREGS, pid, (caddr_t)f->buf, 0);
+}
+
+
+int
 pt_copyin(pid_t pid, const void* buf, intptr_t addr, size_t len) {
   struct ptrace_io_desc iod = {
     .piod_op = PIOD_WRITE_D,

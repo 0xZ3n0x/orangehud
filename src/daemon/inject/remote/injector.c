@@ -195,7 +195,23 @@ bool inject_elf(pid_t pid, const uint8_t* elf, intptr_t* entry_out)
     }
     else
     {
+        /* The remote calls run on the thread the attach stopped (often the UI
+         * thread mid-frame); its FPU/SSE/AVX state must come back unchanged. */
+        static struct pt_fpu fpu;
+        const bool fpu_saved = pt_save_fpu(pid, &fpu) == 0;
+        if (fpu_saved)
+        {
+            LOG_DEBUG("inject: saved FPU state pid=%d (%s, %u bytes)", pid, fpu.xstate ? "xsave" : "fxsave", fpu.len);
+        }
+        else
+        {
+            LOG_WARN("inject: cannot save FPU state pid=%d errno=%d", pid, errno);
+        }
         ok = inject_attached(pid, elf, entry_out);
+        if (fpu_saved && pt_restore_fpu(pid, &fpu) != 0)
+        {
+            LOG_ERROR("inject: cannot restore FPU state pid=%d errno=%d", pid, errno);
+        }
         if (pt_detach(pid, 0) != 0)
         {
             LOG_ERROR("inject: detach failed pid=%d errno=%d", pid, errno);
