@@ -2,7 +2,6 @@
 
 // Standard library
 #include <stdlib.h>
-#include <string.h>
 
 // SDK
 #include <ps5/kernel.h>
@@ -32,38 +31,16 @@ struct proc* get_proc_by_pid(pid_t pid)
 }
 
 //
-// Handle of a loaded module of `pid` by file name (sys_dl_get_list /
-// sys_dl_get_info_2). Returns 0 when the module is not loaded.
+// Handle of a loaded module of `pid` by file name. Reads the kernel's dynlib
+// list directly, so the caller needs no debugger authid (sys_dl_get_list
+// does). Returns 0 when the module is not loaded.
 //
 int get_module_handle(pid_t pid, const char* module_name)
 {
-    size_t num_handles = 0;
-    syscall(SYS_dl_get_list, pid, NULL, 0, &num_handles);
-    if (num_handles == 0)
+    uint32_t handle = 0;
+    if (kernel_dynlib_handle(pid, module_name, &handle) != 0 || handle == (uint32_t)-1)
     {
         return 0;
     }
-
-    uintptr_t* handles = (uintptr_t*)calloc(num_handles, sizeof(uintptr_t));
-    module_info_t* info = (module_info_t*)malloc(sizeof(module_info_t));
-    int result = 0;
-
-    if (handles && info)
-    {
-        syscall(SYS_dl_get_list, pid, handles, num_handles, &num_handles);
-        for (size_t i = 0; i < num_handles; ++i)
-        {
-            bzero(info, sizeof(module_info_t));
-            syscall(SYS_dl_get_info_2, pid, 1, handles[i], info);
-            if (!strcmp(info->filename, module_name))
-            {
-                result = (int)info->handle;
-                break;
-            }
-        }
-    }
-
-    free(handles);
-    free(info);
-    return result;
+    return (int)handle;
 }

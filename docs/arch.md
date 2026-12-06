@@ -112,7 +112,7 @@ src/
 | `src/shellui/mono/` | `mono.hpp`, `mono_runtime.cpp` (Mono helpers, version banner), `external_symbols.cpp` (dlsym'd Mono / kernel pointers) |
 | `src/shared/contract/` | Cross-process contracts: `hud_frame.h`, `overlay_defs.hpp`, `system_tmp.h` |
 | `src/shared/platform/` | klog macros (`log.h`), notify, `ReadyMarker`, `clock.h`, PS5 ABI types |
-| `src/shared/proc/` | Process / kernel helpers: `proc` (module handles, `struct proc`), `ucred` + `authid_guard` (authid), `query` (process lookup) |
+| `src/shared/proc/` | Process / kernel helpers: `proc` (module handles, `struct proc`), `ucred` (authid), `query` (process lookup) |
 | `src/shared/detour/` | Detours, trampoline arena, hotpatch builder |
 | `third_party/NineS/` | ptrace primitives (`pt.c`) and ELF loader (`elfldr.c`) by John Törnblom (vendored, locally modified); linked into `orange_remote` |
 | `third_party/hde64/` | x86-64 length disassembler used by the detour library |

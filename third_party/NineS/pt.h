@@ -32,6 +32,21 @@ int pt_step(pid_t pid);
 int pt_getregs(pid_t pid, struct reg *r);
 int pt_setregs(pid_t pid, const struct reg *r);
 
+/*
+ * FPU/SSE/AVX state of the traced thread. Remote calls run libc code on that
+ * thread and may change these registers, which pt_getregs/pt_setregs do not
+ * cover. Saved as the XSAVE area, or as the FXSAVE area (x87/SSE only) when
+ * the kernel does not answer PT_GETXSTATE.
+ */
+struct pt_fpu {
+  int      xstate;  /* 1: buf holds an XSAVE area of len bytes; 0: a struct fpreg */
+  uint32_t len;
+  uint8_t  buf[4096] __attribute__((aligned(64)));
+};
+
+int pt_save_fpu(pid_t pid, struct pt_fpu *f);
+int pt_restore_fpu(pid_t pid, const struct pt_fpu *f);
+
 int pt_copyin(pid_t pid, const void* buf, intptr_t addr, size_t len);
 
 int pt_setint(pid_t pid, intptr_t addr, int val);

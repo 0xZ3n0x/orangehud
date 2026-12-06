@@ -15,9 +15,7 @@
 #include "platform/log.h"
 #include "platform/notify.h"
 #include "platform/ready.hpp"
-#include "proc/authid_guard.hpp"
 #include "proc/proc.h"
-#include "proc/ucred.h"
 #include "shellui.hpp"
 
 // ---------------------------------------------------------------------------
@@ -295,7 +293,6 @@ int main(int argc, char const* argv[])
     }
 
     const pid_t pid = getpid();
-    orange::AuthIdGuard auth(pid, set_ucred_to_ptrace());
 
     if (!resolve_native_symbols(pid))
     {
@@ -342,14 +339,6 @@ int main(int argc, char const* argv[])
         shellui_hooks_publish_failed();
         return -1;
     }
-
-    LOG_DEBUG("Performing Magic ....");
-
-    // Drop elevated auth before long-running work
-    set_proc_authid(pid, auth.old_authid);
-    auth.release();
-
-    LOG_DEBUG("Performed Magic");
 
     shellui_hooks_publish_ready();
     hooked = true;
