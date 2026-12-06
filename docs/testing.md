@@ -38,7 +38,7 @@ symbols. A suite is registered in `test_main.cpp` and its source in
 
 | Suite | What it locks |
 |-------|----------------|
-| `test_settings` | schema serialize/round-trip, defaults, rest-mode clamp, overlay order |
+| `test_settings` | schema serialize/round-trip, defaults, rest-mode clamp, overlay order, toggle combo |
 | `test_ready` | ready markers, PID-bound process instances, path builder, name rejection, runtime flags |
 | `test_platform_notify` | notification prefix, truncation, no-watermark, send path |
 | `test_frame_stats` | flip-time statistics: MangoHud percentile definition, stall cut-off, window, flip rate |
@@ -47,6 +47,7 @@ symbols. A suite is registered in `test_main.cpp` and its source in
 | `test_overlay_layout` | the corner-panel box, stacked rows, hidden and reordered metrics, per-core CPU keeping its row, everything parked without a screen |
 | `test_overlay_text_metrics` | panel text width estimation (glyph advances, minimum width, font scale) |
 | `test_frame_driver` | HUD hook bookkeeping: settle delay and update interval, build / repaint / retry on config generation and failed builds, panel removal after a second without frames |
+| `test_combo` | controller toggle: combo names to buttons, fires once after a one-second hold, re-arms on release, short or half presses ignored; Mute double press inside / outside the window, a held Mute counts once |
 | `test_inject_policy` | ShellUI injector rules: power-state watch ticks (resume once after standby), resume / restart decisions, when recovery stops retrying |
 | `test_hud_config` | settings to HUD frame configuration (fields, per-core forces CPU on, order normalized) and the config_gen bump rule |
 | `test_hud_text` | HUD texts from measured numbers (FPS and lows, CPU, memory, SoC temperature / power), per-core usage maths, VM-map device memory sum |
@@ -63,5 +64,6 @@ symbols. A suite is registered in `test_main.cpp` and its source in
 |------|-----|
 | `proc` library: proc / ucred | kernel_copyout |
 | Mono invocation, `OnRender_Hook` | needs SceShellUI (the layout, diff and per-frame decisions behind it are covered by `test_panel_scene` and `test_frame_driver`) |
+| `shellui/input/pad.cpp` | `libScePad` / `libSceUserService` inside SceShellUI (the hold rule behind it is covered by `test_combo`) |
 | `daemon/inject/remote` (the remote injector) | ptrace |
 | Daemon FPS sampler | `/dev/dce` |

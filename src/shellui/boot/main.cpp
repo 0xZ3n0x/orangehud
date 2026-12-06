@@ -10,6 +10,8 @@
 #include "boot/hook_lifecycle.hpp"
 #include "contract/hud_frame.h"
 #include "detour/detour.h"
+#include "input/pad.hpp"
+#include "input/toggle.hpp"
 #include "platform/log.h"
 #include "platform/notify.h"
 #include "platform/ready.hpp"
@@ -40,9 +42,6 @@ void OnRender_Hook(MonoObject* instance);
 
 namespace
 {
-
-// Same magnitude as the previous sleep(0x100000) keep-alive.
-constexpr unsigned kKeepAliveSleepSec = 0x100000;
 
 // ---------------------------------------------------------------------------
 // Mono images used during init
@@ -88,6 +87,8 @@ bool resolve_native_symbols(pid_t pid)
         return sceKernelSendNotificationRequest(device, static_cast<OrbisNotificationRequest*>(req), static_cast<int>(size), blocking);
     });
 
+    /* Optional: without the pad only the controller toggle is lost. */
+    (void)pad_resolve_symbols(pid);
     return true;
 }
 
@@ -273,11 +274,8 @@ void run_keep_alive()
     // this marker so a restart cannot inject a second copy into the same PID.
     orange::kHudReady.signal(getpid(), ORANGE_HUD_ABI);
 
-    while (true)
-    {
-        LOG_DEBUG("sleeping ....");
-        sleep(kKeepAliveSleepSec);
-    }
+    // This thread has nothing else to do; it hosts the controller toggle.
+    run_toggle_loop();
 }
 
 } // namespace

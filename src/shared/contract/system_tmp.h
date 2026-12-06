@@ -10,3 +10,6 @@
 
 #define ORANGE_SYSTEM_TMP_READY_ROOT ORANGE_SYSTEM_TMP_ROOT "/ready"
 #define ORANGE_SYSTEM_TMP_HUD_FRAME ORANGE_SYSTEM_TMP_ROOT "/hud_frame"
+/* Created by the module when the toggle combo fires; the daemon removes it and
+ * flips overlay.enabled (the module cannot write /data). */
+#define ORANGE_SYSTEM_TMP_TOGGLE_REQUEST ORANGE_SYSTEM_TMP_ROOT "/toggle_request"

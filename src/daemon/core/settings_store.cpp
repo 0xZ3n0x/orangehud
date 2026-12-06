@@ -65,6 +65,21 @@ bool SettingsStore::load(bool force)
     return true;
 }
 
+bool SettingsStore::toggle_overlay()
+{
+    (void)load(false); /* an edit of the file not yet applied must not be overwritten */
+    orange::Settings s = current();
+    s.overlay_enabled = !s.overlay_enabled;
+    if (!orange::settings_save(s))
+    {
+        LOG_ERROR("[Daemon] Cannot write %s", orange::kConfigPath);
+        return false;
+    }
+    LOG_INFO("[Daemon] Controller toggle: overlay.enabled=%s", s.overlay_enabled ? "true" : "false");
+    /* Forced: the write may land in the same mtime second as the last load. */
+    return load(true);
+}
+
 SettingsStore& settings_store()
 {
     static SettingsStore instance;

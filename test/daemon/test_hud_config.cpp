@@ -16,6 +16,7 @@ int test_defaults_map_onto_the_frame()
     const OrangeHudFrame f = config_from_settings(s);
     TEST_ASSERT_EQ_INT(1, f.enabled);
     TEST_ASSERT_EQ_INT(1, f.background);
+    TEST_ASSERT_EQ_INT(orange::kToggleComboNone, f.toggle_combo);
     for (int i = 0; i < orange::kOverlayMetricCount; ++i)
     {
         TEST_ASSERT_EQ_INT(1, f.show[i]);
@@ -32,7 +33,9 @@ int test_settings_fields_land_in_their_frame_fields()
     s.overlay_fps = false;
     s.overlay_gpu = false;
     s.overlay_ram = false;
+    s.overlay_toggle_combo = orange::kToggleComboL3R3;
     const OrangeHudFrame f = config_from_settings(s);
+    TEST_ASSERT_EQ_INT(orange::kToggleComboL3R3, f.toggle_combo);
     TEST_ASSERT_EQ_INT(0, f.enabled);
     TEST_ASSERT_EQ_INT(0, f.background);
     TEST_ASSERT_EQ_INT(0, f.show[orange::kOverlayMetricFps]);
@@ -138,7 +141,7 @@ int test_texts_alone_are_not_a_config_change()
     b.unix_ns = 99;
     b.seq = 7;
     TEST_ASSERT_TRUE(!config_differs(a, b));
-    b.pos = 2;
+    b.toggle_combo = orange::kToggleComboL3R3;
     TEST_ASSERT_TRUE(config_differs(a, b));
     return 0;
 }

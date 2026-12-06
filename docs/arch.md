@@ -13,7 +13,7 @@ Nothing runs inside the game.
 | 2 | daemon | Stops a previous instance, creates `/data/OrangeHUD` |
 | 3 | daemon | Loads `config.ini`, starts the FPS sampler, the HUD publisher and the power-state watcher |
 | 4 | daemon | Injects the embedded `shellui.elf` into SceShellUI (`orange_remote`) |
-| 5 | shellui | Hooks `Sce.PlayStation.PUI.Application.Update`, builds labels, publishes readiness |
+| 5 | shellui | Hooks `Sce.PlayStation.PUI.Application.Update`, builds labels, publishes readiness; its init thread then stays as the controller toggle loop |
 | 6 | daemon | Re-injects when SceShellUI gets a new PID or the console resumes from Rest Mode |
 
 Injection runs in a worker with up to five attempts (1 s, 2 s, 4 s, 8 s between them). A failure notification is shown only after the last attempt.
@@ -25,7 +25,7 @@ Injection runs in a worker with up to five attempts (1 s, 2 s, 4 s, 8 s between 
 | Process | Image | Responsibilities |
 |---------|-------|------------------|
 | Daemon | `OrangeHUD.elf` (thread name `orange_daemon.elf`) | Settings reload, FPS sampling, injection, recovery |
-| SceShellUI | injected `shellui.elf` | HUD rendering only (Mono widgets); no sampling, no config parsing |
+| SceShellUI | injected `shellui.elf` | HUD rendering (Mono widgets) and the controller toggle; no sampling, no config parsing |
 
 ## Data flow
 
@@ -34,6 +34,7 @@ Injection runs in a worker with up to five attempts (1 s, 2 s, 4 s, 8 s between 
 | Settings | `config.ini` | daemon | `settings` library file read; overlay part is republished in the HUD frame |
 | HUD frame | daemon HUD publisher (`hud/publisher.cpp`) | shellui | `/system_tmp/orangehud/hud_frame` seqlock record: overlay config + ready-made text for FPS/CPU/SoC/memory + per-frame times (`ft10`, from the display flip times) (`contract/hud_frame.h`) |
 | ShellUI readiness | shellui | daemon | PID marker under `/system_tmp/orangehud/ready/` |
+| Controller toggle | shellui (`input/toggle.cpp` reads the foreground user's pad every 30 ms on the module's keep-alive thread, never on the UI thread, while `toggle_combo` is set) | daemon | `/system_tmp/orangehud/toggle_request`: the module creates it, the daemon removes it, flips `overlay.enabled` and writes `config.ini` |
 | Notifications | daemon, shellui | system toast | `platform` notify |
 | Log lines | daemon, shellui | PC klog reader | `klog_printf` via `LOG` / `LOG_*` (no log file) |
 | Crash record | daemon signal handler | user | klog + `/data/OrangeHUD/OrangeHUD_crash.log` |
@@ -80,6 +81,8 @@ src/
     boot/            init phases, hook installation, lifecycle barrier
     hud/             Mono adapter and the per-frame hook
       core/          pure layout, scene diff, frame bookkeeping
+    input/           controller toggle: pad reads in SceShellUI
+      core/          pure: the combo hold rule
     mono/            Mono runtime helpers
   shared/            what more than one ELF uses
     contract/        cross-process ABI: frame, /system_tmp paths
@@ -105,6 +108,7 @@ src/
 | `src/shellui/boot/` | `main.cpp` (init phases, hook installation), `hook_lifecycle` (Installing / Ready / Failed barrier) |
 | `src/shellui/hud/` | The adapter: `panel` (metric table, the frametime graph, applies the commands to Mono widgets), `frame_hook.cpp` (the per-frame hook: reads the frame, drives the panel) |
 | `src/shellui/hud/core/` | Pure, no Mono: `panel_scene.hpp` (arranges the metric rows and diffs against what is on screen), `frame_driver.hpp` (`FramePacer`, `HudTracker`), `layout.hpp` (the corner-panel box), `text_metrics.hpp` |
+| `src/shellui/input/` | `toggle` (the loop on the keep-alive thread: fresh frame and combo set, read the pad, create the toggle request), `pad` (the foreground user's controller: `scePadGetHandle`, else `scePadOpen` (on 12.40 the first answers `0x80920008` and the second works inside SceShellUI), then `scePadReadState`; a handle it opened itself is closed when the foreground user changes or a read fails); `core/combo.hpp` (pure: which buttons a combo needs, `ComboHold` fires once after a one-second hold, `DoublePress` on a second press within 0.7 s, `ToggleCombo` picks the one configured) |
 | `src/shellui/mono/` | `mono.hpp`, `mono_runtime.cpp` (Mono helpers, version banner), `external_symbols.cpp` (dlsym'd Mono / kernel pointers) |
 | `src/shared/contract/` | Cross-process contracts: `hud_frame.h`, `overlay_defs.hpp`, `system_tmp.h` |
 | `src/shared/platform/` | klog macros (`log.h`), notify, `ReadyMarker`, `clock.h`, PS5 ABI types |
@@ -152,6 +156,7 @@ not ELFs. The ELFs land in `build/ps5-release/bin/`.
 | 240 Hz polling | The flip status holds only the last flip, so a game above 240 FPS loses flips; a poll that is late by more than a flip interval (a busy daemon thread) loses one too, which shows as one longer frame |
 | Module and daemon must agree on `ORANGE_HUD_ABI` | The HUD module cannot be replaced in a running SceShellUI (hooking the same method twice fails). The ABI (`contract/hud_frame.h`) is bumped by hand when the daemon/module protocol changes; on a mismatch the daemon asks for a console restart. With the same ABI a new daemon reuses the running module, so a change to the module's own code only shows after SceShellUI restarts |
 | `kstuff` must already be loaded | The payload no longer loads it |
+| Controller toggle reads the pad inside SceShellUI | A standalone payload cannot open the pad (`scePadOpen` answers `0x809b0081`, the foreground process owns it). Only the foreground user's controller is read. The PS button is not offered (it opens the system menu). L3 and R3 also reach the game, hence the one-second hold. Mute shows in the pad state as `0x00200000` (seen on 12.40); a press shorter than the 30 ms poll can be missed |
 | Rest Mode with a game running | One entry into Rest Mode with a title open ended in a kernel panic (`a53mm_is_rings_suspended`, a GPU memory manager assertion); with no game running it worked. Not shown to come from OrangeHUD |
 | Few titles tried | The flip reader has run on a PS5 native game at 30, 60 and 120 FPS and a PS4 BC game at 60 FPS. At 120 FPS about one flip in 3600 frames was missed in a 30 s run. Variable refresh rate and dropped frames are untested. The display id in the request is fixed to 1 |
 | Config writes are not atomic | The file is written in place and `st_mtime` has second resolution, so a second change within the same second can be missed |

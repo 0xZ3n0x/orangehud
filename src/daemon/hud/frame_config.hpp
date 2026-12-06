@@ -22,6 +22,7 @@ inline OrangeHudFrame config_from_settings(const orange::Settings& s)
     next.enabled = s.overlay_enabled;
     next.background = s.overlay_background;
     next.per_core = s.all_cpu_usage;
+    next.toggle_combo = static_cast<uint8_t>(s.overlay_toggle_combo);
     next.show[orange::kOverlayMetricFps] = s.overlay_fps;
     next.show[orange::kOverlayMetricCpu] = s.overlay_cpu || s.all_cpu_usage;
     next.show[orange::kOverlayMetricGpu] = s.overlay_gpu;

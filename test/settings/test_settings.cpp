@@ -37,6 +37,7 @@ static int test_defaults_and_serialize_keys(void)
     TEST_ASSERT_TRUE(text.find("resume_reinject_delay_seconds=10") != std::string::npos);
     TEST_ASSERT_TRUE(text.find("[overlay]") != std::string::npos);
     TEST_ASSERT_TRUE(text.find("order=fps,cpu,gpu,memory") != std::string::npos);
+    TEST_ASSERT_TRUE(text.find("toggle_combo=none") != std::string::npos);
     /* Sections of removed features are no longer written. */
     const char* gone[] = {"[toolbox]", "[logging]", "[kstuff]", "[startup]", "[cheats]", "[app_jailbreak]", "[cooling]", "[shortcuts]", "[home_screen]", "[game_menu]"};
     for (const char* section : gone)
@@ -75,6 +76,7 @@ static int test_full_roundtrip(void)
     in.overlay_fps = false;
     in.overlay_fps_lows = false;
     in.overlay_ram = false;
+    in.overlay_toggle_combo = orange::kToggleComboL3R3;
     in.overlay_order = {orange::kOverlayMetricMemory, orange::kOverlayMetricGpu, orange::kOverlayMetricCpu, orange::kOverlayMetricFps};
     TEST_ASSERT_TRUE(save_settings_to(path.c_str(), in));
 
@@ -89,6 +91,7 @@ static int test_full_roundtrip(void)
     TEST_ASSERT_TRUE(out.overlay_fps == in.overlay_fps);
     TEST_ASSERT_TRUE(out.overlay_fps_lows == in.overlay_fps_lows);
     TEST_ASSERT_TRUE(out.overlay_ram == in.overlay_ram);
+    TEST_ASSERT_EQ_INT(orange::kToggleComboL3R3, out.overlay_toggle_combo);
     for (int i = 0; i < orange::kOverlayMetricCount; ++i)
     {
         TEST_ASSERT_EQ_INT(in.overlay_order[i], out.overlay_order[i]);

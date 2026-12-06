@@ -50,7 +50,7 @@ int test_frame_layout_is_the_abi()
     TEST_ASSERT_EQ_INT(16, static_cast<int>(offsetof(OrangeHudFrame, config_gen)));
     TEST_ASSERT_EQ_INT(20, static_cast<int>(offsetof(OrangeHudFrame, enabled)));
     TEST_ASSERT_EQ_INT(21, static_cast<int>(offsetof(OrangeHudFrame, background)));
-    TEST_ASSERT_EQ_INT(22, static_cast<int>(offsetof(OrangeHudFrame, pos)));
+    TEST_ASSERT_EQ_INT(22, static_cast<int>(offsetof(OrangeHudFrame, toggle_combo)));
     TEST_ASSERT_EQ_INT(23, static_cast<int>(offsetof(OrangeHudFrame, align)));
     TEST_ASSERT_EQ_INT(24, static_cast<int>(offsetof(OrangeHudFrame, font_size)));
     TEST_ASSERT_EQ_INT(25, static_cast<int>(offsetof(OrangeHudFrame, per_core)));

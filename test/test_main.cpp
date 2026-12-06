@@ -9,6 +9,7 @@ extern "C" int test_overlay_text_metrics_suite(void);
 extern "C" int test_overlay_layout_suite(void);
 extern "C" int test_panel_scene_suite(void);
 extern "C" int test_frame_driver_suite(void);
+extern "C" int test_combo_suite(void);
 extern "C" int test_inject_policy_suite(void);
 extern "C" int test_hud_text_suite(void);
 extern "C" int test_hud_config_suite(void);
@@ -32,6 +33,7 @@ int main()
     failures += test_overlay_layout_suite();
     failures += test_panel_scene_suite();
     failures += test_frame_driver_suite();
+    failures += test_combo_suite();
     failures += test_inject_policy_suite();
     failures += test_hud_text_suite();
     failures += test_hud_config_suite();
